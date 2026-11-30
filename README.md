@@ -370,7 +370,7 @@ That last argument - the `null` value - has to implement an interface called `Ev
 
 Note that the third argument - the `String rollupObjectName` should be one of two values:
 
-- the API name of the object(s) where rollups are started from the parent (where `Is Rollup Started From Parent` on `Rollup__mdt` is checked off) OR
+- the API name of the object(s) where rollups are started from the parent (where `Is Rollup Started From Parent` on `Rollup__mdt` is toggled on) OR
 - the API name of the object(s) where rollups are started from the child object
 
 In either case, the SOQL query needs to correspond to either the parent or the children records that you'd like to operate on.
