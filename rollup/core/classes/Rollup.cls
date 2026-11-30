@@ -23,8 +23,6 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
   @TestVisible
   private static Boolean onlyUseMockMetadata = false;
   @TestVisible
-  private static final String CONTROL_ORG_DEFAULTS = 'Org_Defaults';
-  @TestVisible
   private static Boolean shouldRefreshCachedControl = false;
   @TestVisible
   private static Boolean shouldFlattenAsyncProcesses = false;
@@ -94,6 +92,22 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
     get {
       CALC_ITEM_REPLACER = CALC_ITEM_REPLACER ?? new RollupCalcItemReplacer(CACHED_DEFAULT);
       return CALC_ITEM_REPLACER;
+    }
+    set;
+  }
+
+  @TestVisible
+  private static String CONTROL_ORG_DEFAULTS {
+    get {
+      if (CONTROL_ORG_DEFAULTS == null) {
+        String defaultName = 'Org_Defaults';
+        RollupPlugin__mdt possiblePlugin = new RollupPlugin().getInstance('OrgDefaultControl');
+        if (possiblePlugin != null) {
+          defaultName = possiblePlugin.RollupControl__c;
+        }
+        CONTROL_ORG_DEFAULTS = defaultName;
+      }
+      return CONTROL_ORG_DEFAULTS;
     }
     set;
   }
@@ -3035,7 +3049,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
       return testOverrideData;
     } else if (whereValue != null && (whereField == RollupControl__mdt.Id || whereField == RollupControl__mdt.DeveloperName)) {
       String whereKey = (String) whereValue;
-      RollupControl__mdt potentialControl = RollupControl__mdt.getInstance(whereKey);
+      RollupControl__mdt potentialControl = RollupRepository.getControl(whereKey);
       if (potentialControl != null) {
         return potentialControl.clone(true, true);
       }
@@ -3056,7 +3070,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
       return defaultControl;
     } else if (cachedOrgDefault == null) {
       // hack for additional code coverage; use one of the TestVisible variables to test getting the below defaults instead
-      RollupControl__mdt sensibleDefault = records != null ? null : RollupControl__mdt.getInstance(CONTROL_ORG_DEFAULTS);
+      RollupControl__mdt sensibleDefault = records != null ? null : RollupRepository.getControl(CONTROL_ORG_DEFAULTS);
       cachedOrgDefault = sensibleDefault?.clone(true, true) ?? getControlWithDefaultValues();
     }
     return cachedOrgDefault;

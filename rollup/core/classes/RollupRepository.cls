@@ -1,4 +1,6 @@
 public without sharing class RollupRepository implements RollupLogger.ToStringObject {
+  @TestVisible
+  private static RollupControl__mdt stubControl;
   public static final Integer SENTINEL_COUNT_VALUE = -1;
 
   @TestVisible
@@ -101,6 +103,13 @@ public without sharing class RollupRepository implements RollupLogger.ToStringOb
 
   public override String toString() {
     return this.args.query + '\nBind keys: ' + this.args.bindVars.keySet() + '\nAccess level: ' + this.localRunAsMode;
+  }
+
+  public static RollupControl__mdt getControl(String developerNameOrId) {
+    if (stubControl?.Id.toString() == developerNameOrId || stubControl?.DeveloperName == developerNameOrId) {
+      return stubControl;
+    }
+    return RollupControl__mdt.getInstance(developerNameOrId);
   }
 
   @SuppressWarnings('PMD.ApexCRUDViolation')
