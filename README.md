@@ -316,7 +316,7 @@ Here are the fields for this invocable:
 
 ### Process Deferred Rollups Invocable
 
-Used in conjunction with the `Perform rollup on records` or `Perform Rollup__mdt-based rollup` invocables above when the `Defer Processing` input is set to `{!$GlobalConstant.True}` (the default on the CMDT invocable, opt-in for the vanilla `Perform rollup on records` action). Kicks off the actual rollup process when there are rollups with deferred processing.
+Used in conjunction with the `Perform rollup on records` or `Perform Rollup__mdt-based rollup` invocables above when the `Defer Processing` input is set to `{!$GlobalConstant.True}`. Kicks off the actual rollup process when there are rollups with deferred processing.
 
 ### Full Recalc CMDT-driven Invocable
 
