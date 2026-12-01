@@ -24,11 +24,11 @@ As well, don't miss [the Wiki](../../wiki), which includes even more info for co
 
 ## Deployment & Setup
 
-<a href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000mdVJAAY">
+<a href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000oDlFAAU">
   <img alt="Deploy to Salesforce" src="./media/deploy-package-to-prod.png">
 </a>
 
-<a href="https://test.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000mdVJAAY">
+<a href="https://test.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000oDlFAAU">
   <img alt="Deploy to Salesforce Sandbox" src="./media/deploy-package-to-sandbox.png">
 </a>
 <br/>
@@ -129,7 +129,7 @@ Within the `Rollup__mdt` custom metadata type, add a new record with fields:
   - ALL / NONE / SOME operations can use the `Child Object Where Clause` to stipulate matching conditions. ALL is only true when all items match; SOME is true when at least one item matches; NONE is only true when there are children but none of them match. Please note that a parent with _no_ children items using a NONE clause will _not_ have a value. Checkbox, number, and text-based fields are acceptable parent targets for these operations, and will report true/false (for checkboxes and text) or 1/0, respectively.
   - Both CONCAT and CONCAT_DISTINCT separate values with commas by default in the rollup field itself, but you can use `Concat Delimiter` to change that
   - CONCAT / CONCAT_DISTINCT / FIRST / LAST / MOST operations support the usage of `Rollup Order By` Custom Metadata to stipulate how to sort records, or how to sort the concatenated values. For MOST, using `Rollup Order By` CMDT allows you to dictate how a tiebreaker for rollup values with the most instances can be handled (should a tie occur occur).
-- `Rollup Control` - link to the Org Defaults for controlling rollups, or set a specific Rollup Control CMDT to be used with this rollup. Multiple rollups can be tied to one specific Control record, or simply use the Org Default record (included) for all of your rollups.
+- `Rollup Control` - link to the Org Defaults for controlling rollups, or set a specific Rollup Control CMDT to be used with this rollup. Multiple rollups can be tied to one specific Control record, or simply use the Org Default record (included) for all of your rollups. The org default that is used can also be overridden by setting up a Rollup Plugin record with the Developer Name `OrgDefaultControl` pointing to the control of your choice.
 - `Rollup Grouping` (optional) - lookup field to `RollupGrouping__mdt`, a parent-level CMDT record used when rolling values from two different children objects up to the same parent field
 - `Currency Field Mapping (Comma-separated)` (optional) - for organizations using Advanced Currency Management with Dated Exchange Rates, fill out this field if you are rolling up a currency field and you'd like to customize which field (or parent-level field) is used as the Date or Datetime to be matched with its corresponding Dated Exchange Rate. As an example, Opportunity Splits use `Opportunity,CloseDate` here by default - if you are using a parent-level field, the relationship name for it is the first value (thus, `Opportunity,CloseDate` is correct - `OpportunityId,CloseDate` would be incorrect).
 - `Concat Delimiter` (optional) - for `CONCAT` and `CONCAT_DISTINCT` operations, the delimiter used between text defaults to a comma (unless you are rolling up to a multi-select picklist, in which case it defaults to a semi-colon), but you can override the default delimiter here. At this time, only single character delimiters are supported - please file [an issue](/issues) if you are looking to use multi-character delimiters!
@@ -201,7 +201,7 @@ Rollup Control CMDT (`RollupControl__mdt`) is used to establish limits on Rollup
 - if you're using an invocable/scheduled/custom Apex-based approach, you can use specific patterns to match on the rollup being performed - see `Trigger Or Invocable Name` below
 - you can use the included Rollup Control with API Name `Org_Defaults` to specify master-level overrides for all your rollups.
 
-**Special note on the Org Default rollup control record** - whenever you upgrade the version of Apex Rollup you're using, any values you've customized on the Org Default will be overwritten. If you aren't customizing the values, or if updating the values back doesn't bother you, this won't be an issue. Otherwise, it can be helpful to use the Org Default record as a _starting point_ for your own Rollup Control record(s) so that the control record(s) you end up using don't get updated when you update Apex Rollup.
+**Special note on the Org Default rollup control record** - whenever you upgrade the version of Apex Rollup you're using, any values you've customized on the Org Default will be overwritten. If you aren't customizing the values, or if updating the values back doesn't bother you, this won't be an issue. Otherwise, it can be helpful to use the Org Default record as a _starting point_ for your own Rollup Control record(s) so that the control record(s) you end up using don't get updated when you update Apex Rollup. The org default that is used can also be overridden by setting up a Rollup Plugin record with the Developer Name `OrgDefaultControl` pointing to the control of your choice, which will prevent the above from affecting you.
 
 These are the fields on the `Rollup Control` custom metadata type:
 
@@ -213,7 +213,7 @@ These are the fields on the `Rollup Control` custom metadata type:
 - `Max Number Of Queries` - (defaults to 50) - Configure this number to decide how many queries Rollup is allowed to issue before restarting in another context. Consider the downstream query needs when your parent objects are updated when configuring this field. By safely requeueing Rollup in conjunction with this number, we ensure no query limit is ever hit.
 - `Max Query Rows` - (defaults to 25,000) - the max number of rows that can be queried by Apex Rollup in a single transaction. Otherwise, the rollup will be deferred and will continue running in another asynchronous context.
 - `Max Parent Rows Updated At Once` (defaults to 5000) - The maximum number of parent rows that can be updated in a single transaction. Otherwise, Rollup splits the parent items evenly and updates them in separate transactions. If you don't fill out this field (on the Org Defaults or specific Control records), defaults to half of the DML row limit.
-- `Max Rollup Retries` - (defaults to 100) - Only configurable on the Org Default record. Use in conjunction with `Max Query Rows`. This determines the maximum possible rollup jobs (either batched or queued) that can be spawned from a single overall rollup operation due to the prior one(s) exceeding the configured query limit.
+- `Max Rollup Retries` - (defaults to 100) - Only configurable on the Org Default record (The org default that is used can also be overridden by setting up a Rollup Plugin record with the Developer Name `OrgDefaultControl` pointing to the control of your choice). Use in conjunction with `Max Query Rows`. This determines the maximum possible rollup jobs (either batched or queued) that can be spawned from a single overall rollup operation due to the prior one(s) exceeding the configured query limit.
 - `Flow - Only Run In These Contexts` - Provide a comma-separated list of flow contexts (INSERT, UPDATE, UPSERT, DELETE, REFRESH) that flow-powered rollups should run in (skips any rollups called where the flow context does not match an entry in this list)
 - `Replace Calc Items Async When Over Count` - (defaults to 1) - in some instances, calc items passed into rollup need to be requeried - either to get additional fields (in the case of polymorphic queries), or if parent-level filters have been added to any rollup's `Child Object Where Clause`. For these cases, we want to avoid adding unncessary queries to the sync portion of the run; we also want to avoid a slowdown in the sync processing time that Apex Rollup requires. You can change this number from the default of 1 to 0 if you want any necessary replacement to _always_ happen in the async scope.
 - Apex Rollup (optional) - lookup field to the `Rollup__mdt` metadata record.
@@ -316,7 +316,7 @@ Here are the fields for this invocable:
 
 ### Process Deferred Rollups Invocable
 
-Used in conjunction with the `Perform rollup on records` or `Perform Rollup__mdt-based rollup` invocables above when the `Defer Processing` input is set to `{!$GlobalConstant.True}` (the default on the CMDT invocable, opt-in for the vanilla `Perform rollup on records` action). Kicks off the actual rollup process when there are rollups with deferred processing.
+Used in conjunction with the `Perform rollup on records` or `Perform Rollup__mdt-based rollup` invocables above when the `Defer Processing` input is set to `{!$GlobalConstant.True}`. Kicks off the actual rollup process when there are rollups with deferred processing.
 
 ### Full Recalc CMDT-driven Invocable
 
@@ -370,7 +370,7 @@ That last argument - the `null` value - has to implement an interface called `Ev
 
 Note that the third argument - the `String rollupObjectName` should be one of two values:
 
-- the API name of the object(s) where rollups are started from the parent (where `Is Rollup Started From Parent` on `Rollup__mdt` is checked off) OR
+- the API name of the object(s) where rollups are started from the parent (where `Is Rollup Started From Parent` on `Rollup__mdt` is toggled on) OR
 - the API name of the object(s) where rollups are started from the child object
 
 In either case, the SOQL query needs to correspond to either the parent or the children records that you'd like to operate on.
@@ -443,6 +443,8 @@ global static void batch(Rollup rollup, Rollup secondRollup)
 global static void batch(Rollup rollup, Rollup secondRollup, Rollup thirdRollup)
 global static void batch(List<Rollup> rollups)
 
+// any parent type supplied here that matches any rollup metadata will be ignored from this entry point
+global static void ignoreParentTypes(List<Schema.SObjectType> parentTypesToIgnore)
 
 // for using as the "one line of code" and CMDT-driven rollups
 global static void runFromTrigger()

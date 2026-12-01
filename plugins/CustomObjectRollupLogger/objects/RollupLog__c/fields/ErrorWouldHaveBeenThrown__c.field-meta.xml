@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ErrorWouldHaveBeenThrown__c</fullName>
     <defaultValue>false</defaultValue>
-    <description>If Rollup logs an otherwise fatal exception (with System.LoggingLevel.ERROR), this field is checked off</description>
+    <description>If Rollup logs an otherwise fatal exception (with System.LoggingLevel.ERROR), this field is checked</description>
     <externalId>false</externalId>
-    <inlineHelpText>If Rollup logs an otherwise fatal exception (with System.LoggingLevel.ERROR), this field is checked off</inlineHelpText>
+    <inlineHelpText>If Rollup logs an otherwise fatal exception (with System.LoggingLevel.ERROR), this field is checked</inlineHelpText>
     <label>Error Would Have Been Thrown</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

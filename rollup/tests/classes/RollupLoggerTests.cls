@@ -11,8 +11,8 @@ private class RollupLoggerTests {
 
     RollupLogger.Instance.log('hi', System.LoggingLevel.DEBUG);
 
-    System.assertEquals('hi', locallogString);
-    System.assertEquals(System.LoggingLevel.DEBUG, localLogLevel);
+    Assert.areEqual('hi', locallogString);
+    Assert.areEqual(System.LoggingLevel.DEBUG, localLogLevel);
   }
 
   @IsTest
@@ -22,9 +22,9 @@ private class RollupLoggerTests {
 
     RollupLogger.Instance.log('hello', acc, System.LoggingLevel.FINE);
 
-    System.assertEquals('hello', locallogString);
-    System.assertEquals(acc, localLogObject);
-    System.assertEquals(System.LoggingLevel.FINE, localLogLevel);
+    Assert.areEqual('hello', locallogString);
+    Assert.areEqual(acc, localLogObject);
+    Assert.areEqual(System.LoggingLevel.FINE, localLogLevel);
   }
 
   @IsTest
@@ -33,7 +33,7 @@ private class RollupLoggerTests {
 
     RollupLogger.Instance.save();
 
-    System.assertEquals(true, wasSaved);
+    Assert.areEqual(true, wasSaved);
   }
 
   @IsTest
@@ -53,7 +53,7 @@ private class RollupLoggerTests {
 
     RollupLogger.Instance.save();
 
-    System.assertEquals(false, wasSaved);
+    Assert.areEqual(false, wasSaved);
   }
 
   @IsTest
@@ -62,14 +62,30 @@ private class RollupLoggerTests {
     RollupPlugin.pluginMocks = new List<RollupPlugin__mdt>{ new RollupPlugin__mdt(DeveloperName = ControlUpdatingLogger.class.getName()) };
 
     RollupLogger.Instance.log('Should not be logged', System.LoggingLevel.DEBUG);
-    System.assertEquals('logging isn\'t enabled, further log messages paused unless otherwise re-activated', localLogString);
+    Assert.areEqual('logging isn\'t enabled, further log messages paused unless otherwise re-activated', localLogString);
 
     RollupLogger.Instance.updateRollupControl(new RollupControl__mdt(IsRollupLoggingEnabled__c = true));
     String expectedLogMessage = 'hi';
     RollupLogger.Instance.log(expectedLogMessage, System.LoggingLevel.INFO);
 
-    System.assertEquals(expectedLogMessage, localLogString);
-    System.assertEquals(System.LoggingLevel.INFO, localLogLevel);
+    Assert.areEqual(expectedLogMessage, localLogString);
+    Assert.areEqual(System.LoggingLevel.INFO, localLogLevel);
+  }
+
+  @IsTest
+  static void usesRollupControlOverride() {
+    RollupControl__mdt differentControl = new RollupControl__mdt(
+      IsRollupLoggingEnabled__c = true,
+      Id = RollupTestUtils.createId(RollupControl__mdt.SObjectType)
+    );
+    RollupPlugin__mdt pluginMock = new RollupPlugin__mdt(DeveloperName = 'OrgDefaultControl', RollupControl__c = differentControl.Id);
+    RollupPlugin.pluginMocks.add(pluginMock);
+    RollupPlugin.pluginMocks.add(new RollupPlugin__mdt(DeveloperName = ExampleLogger.class.getName()));
+    RollupRepository.stubControl = differentControl;
+
+    RollupLogger.Instance.log('Should be logged', System.LoggingLevel.DEBUG);
+
+    Assert.areEqual('Should be logged', localLogString);
   }
 
   private static void setup() {

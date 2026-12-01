@@ -23,8 +23,6 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
   @TestVisible
   private static Boolean onlyUseMockMetadata = false;
   @TestVisible
-  private static final String CONTROL_ORG_DEFAULTS = 'Org_Defaults';
-  @TestVisible
   private static Boolean shouldRefreshCachedControl = false;
   @TestVisible
   private static Boolean shouldFlattenAsyncProcesses = false;
@@ -94,6 +92,22 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
     get {
       CALC_ITEM_REPLACER = CALC_ITEM_REPLACER ?? new RollupCalcItemReplacer(CACHED_DEFAULT);
       return CALC_ITEM_REPLACER;
+    }
+    set;
+  }
+
+  @TestVisible
+  private static String CONTROL_ORG_DEFAULTS {
+    get {
+      if (CONTROL_ORG_DEFAULTS == null) {
+        String defaultName = 'Org_Defaults';
+        RollupPlugin__mdt possiblePlugin = new RollupPlugin().getInstance('OrgDefaultControl');
+        if (possiblePlugin != null) {
+          defaultName = possiblePlugin.RollupControl__c;
+        }
+        CONTROL_ORG_DEFAULTS = defaultName;
+      }
+      return CONTROL_ORG_DEFAULTS;
     }
     set;
   }
@@ -204,6 +218,14 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
         }
       }
       return ORDER_BY_RELATIONSHIP_NAME;
+    }
+    set;
+  }
+
+  private static Set<String> IGNORED_PARENTS {
+    get {
+      IGNORED_PARENTS = IGNORED_PARENTS ?? new Set<String>();
+      return IGNORED_PARENTS;
     }
     set;
   }
@@ -1851,6 +1873,12 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
     return (Rollup__mdt) JSON.deserialize(serializedMeta, Rollup__mdt.class);
   }
 
+  global static void ignoreParentTypes(List<Schema.SObjectType> parentTypes) {
+    for (Schema.SObjectType parentType : parentTypes) {
+      IGNORED_PARENTS.add(parentType.toString());
+    }
+  }
+
   /** end global-facing section, begin public/private static helpers */
 
   public static RollupControl__mdt getDefaultControl() {
@@ -1876,7 +1904,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
         rollupMetadata = null;
       }
       // downstream callers can modify this collection - clone prevents the cache from being modified too
-      matchingMetadata = cachedMetadata.clone();
+      matchingMetadata = winnowMetadata(cachedMetadata.clone());
     } else if (metadataType == RollupControl__mdt.SObjectType) {
       // CMDT is read-only when returned from the cache
       // use "deepClone" to get access to mutable versions of the CMDT records.
@@ -1967,7 +1995,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
     for (String specificAllowedContext : meta.RollupControl__r.OnlyRunInFlowContexts__c.split(',')) {
       allowedContexts.add(specificAllowedContext.trim());
     }
-    return allowedContexts.contains(flowContext) == false;
+    return allowedContexts.contains(flowContext) == false && IGNORED_PARENTS.contains(meta.LookupObject__c) == false;
   }
 
   private static Rollup operateFromApex(
@@ -2022,7 +2050,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
     } else if (defaultRecalculationValue instanceof String) {
       meta.FullRecalculationDefaultStringValue__c = (String) defaultRecalculationValue;
     }
-    return runFromApex(new List<Rollup__mdt>{ meta }, eval, triggerRecords, getOldTriggerRecordsMap());
+    return runFromApex(winnowMetadata(new List<Rollup__mdt>{ meta }), eval, triggerRecords, getOldTriggerRecordsMap());
   }
 
   private static void flatten(List<Rollup> stackedRollups) {
@@ -3035,7 +3063,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
       return testOverrideData;
     } else if (whereValue != null && (whereField == RollupControl__mdt.Id || whereField == RollupControl__mdt.DeveloperName)) {
       String whereKey = (String) whereValue;
-      RollupControl__mdt potentialControl = RollupControl__mdt.getInstance(whereKey);
+      RollupControl__mdt potentialControl = RollupRepository.getControl(whereKey);
       if (potentialControl != null) {
         return potentialControl.clone(true, true);
       }
@@ -3056,7 +3084,7 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
       return defaultControl;
     } else if (cachedOrgDefault == null) {
       // hack for additional code coverage; use one of the TestVisible variables to test getting the below defaults instead
-      RollupControl__mdt sensibleDefault = records != null ? null : RollupControl__mdt.getInstance(CONTROL_ORG_DEFAULTS);
+      RollupControl__mdt sensibleDefault = records != null ? null : RollupRepository.getControl(CONTROL_ORG_DEFAULTS);
       cachedOrgDefault = sensibleDefault?.clone(true, true) ?? getControlWithDefaultValues();
     }
     return cachedOrgDefault;
@@ -3131,5 +3159,15 @@ global without sharing virtual class Rollup implements RollupLogger.ToStringObje
         RollupLogger.Instance.updateRollupControl(CACHED_DEFAULT);
       }
     }
+  }
+
+  private static List<Rollup__mdt> winnowMetadata(List<Rollup__mdt> metas) {
+    for (Integer reverseIndex = metas.size() - 1; reverseIndex >= 0; reverseIndex--) {
+      Rollup__mdt meta = metas[reverseIndex];
+      if (IGNORED_PARENTS.contains(meta.LookupObject__c)) {
+        metas.remove(reverseIndex);
+      }
+    }
+    return metas;
   }
 }
