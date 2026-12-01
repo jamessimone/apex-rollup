@@ -61,6 +61,22 @@ private class RollupTests {
   }
 
   @IsTest
+  static void shouldNotRunForIgnoredParentTypes() {
+    Rollup.onlyUseMockMetadata = true;
+    Rollup.ignoreParentTypes(new List<Schema.SObjectType>{ Schema.Account.SObjectType });
+    RollupTestUtils.DMLMock mock = RollupTestUtils.loadAccountIdMock(
+      new List<ContactPointAddress>{ new ContactPointAddress(PreferenceRank = 25), new ContactPointAddress(PreferenceRank = 25) }
+    );
+    Rollup.apexContext = TriggerOperation.AFTER_INSERT;
+
+    Test.startTest();
+    Rollup.sumFromApex(ContactPointAddress.PreferenceRank, ContactPointAddress.ParentId, Account.Id, Account.AnnualRevenue, Account.SObjectType).runCalc();
+    Test.stopTest();
+
+    System.assertEquals(0, mock.Records.size(), 'Parent should not have been updated');
+  }
+
+  @IsTest
   static void shouldNotRunWhenCustomSettingDisabled() {
     RollupSettings__c existingSetting = [SELECT Id, IsEnabled__c FROM RollupSettings__c WITH SYSTEM_MODE];
     existingSetting.IsEnabled__c = false;

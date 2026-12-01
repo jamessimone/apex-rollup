@@ -443,6 +443,8 @@ global static void batch(Rollup rollup, Rollup secondRollup)
 global static void batch(Rollup rollup, Rollup secondRollup, Rollup thirdRollup)
 global static void batch(List<Rollup> rollups)
 
+// any parent type supplied here that matches any rollup metadata will be ignored from this entry point
+global static void ignoreParentTypes(List<Schema.SObjectType> parentTypesToIgnore)
 
 // for using as the "one line of code" and CMDT-driven rollups
 global static void runFromTrigger()
