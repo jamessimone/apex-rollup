@@ -6,7 +6,7 @@
             "path": "rollup",
             "scopeProfiles": true,
             "versionName": "Fixes COUNT-based rollups that have parents fall between full recalc chunks",
-            "versionNumber": "1.7.54.0",
+            "versionNumber": "1.7.55.0",
             "versionDescription": "Fast, configurable, elastically scaling custom rollup solution. Apex Invocable action, one-liner Apex trigger/CMDT-driven logic, and scheduled Apex-ready.",
             "releaseNotesUrl": "https://github.com/jamessimone/apex-rollup/releases/latest",
             "unpackagedMetadata": {
@@ -105,6 +105,7 @@
         "apex-rollup@1.7.51": "04tg7000000dzA5AAI",
         "apex-rollup@1.7.52": "04tg7000000lXN7AAM",
         "apex-rollup@1.7.53": "04tg7000000leYHAAY",
-        "apex-rollup@1.7.54": "04tg7000000mdVJAAY"
+        "apex-rollup@1.7.54": "04tg7000000mdVJAAY",
+        "apex-rollup@1.7.55": "04tg7000000oDlFAAU"
     }
 }

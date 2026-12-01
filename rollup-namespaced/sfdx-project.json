@@ -5,7 +5,7 @@
             "package": "apex-rollup-namespaced",
             "path": "rollup-namespaced/source/rollup",
             "versionName": "Fixes COUNT-based rollups that have parents fall between full recalc chunks",
-            "versionNumber": "1.2.51.0",
+            "versionNumber": "1.2.52.0",
             "versionDescription": "Fast, configurable, elastically scaling custom rollup solution. Apex Invocable action, one-liner Apex trigger/CMDT-driven logic, and scheduled Apex-ready.",
             "releaseNotesUrl": "https://github.com/jamessimone/apex-rollup/releases/latest",
             "unpackagedMetadata": {
@@ -42,6 +42,7 @@
         "apex-rollup-namespaced@1.2.48": "04tg7000000dzBhAAI",
         "apex-rollup-namespaced@1.2.49": "04tg7000000lXQLAA2",
         "apex-rollup-namespaced@1.2.50": "04tg7000000leZtAAI",
-        "apex-rollup-namespaced@1.2.51": "04tg7000000mdWvAAI"
+        "apex-rollup-namespaced@1.2.51": "04tg7000000mdWvAAI",
+        "apex-rollup-namespaced@1.2.52": "04tg7000000oDtJAAU"
     }
 }
