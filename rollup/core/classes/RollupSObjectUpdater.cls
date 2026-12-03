@@ -287,18 +287,19 @@ global without sharing virtual class RollupSObjectUpdater {
     }
   }
 
-  @SuppressWarnings('PMD.ApexCRUDViolation')
   global without sharing class PreAndPostUpdater implements IPrePostUpdater {
+    private final RollupRepository repo = new RollupRepository();
+
     public void preUpdate(List<SObject> records, Database.DMLOptions options) {
       RollupSettings__c settings = RollupSettings__c.getInstance();
       settings.BypassValidationRules__c = true;
-      Database.upsert(settings, false);
+      this.repo.tryUpsert(settings);
     }
 
     public void postUpdate(List<SObject> records) {
       RollupSettings__c settings = RollupSettings__c.getInstance();
       settings.BypassValidationRules__c = false;
-      Database.upsert(settings, false);
+      this.repo.tryUpsert(settings);
     }
   }
 }
