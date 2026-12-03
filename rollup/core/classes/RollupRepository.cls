@@ -96,6 +96,10 @@ public without sharing class RollupRepository implements RollupLogger.ToStringOb
     return Database.insert(records, false, this.accessLevel);
   }
 
+  public Database.UpsertResult tryUpsert(SObject record) {
+    return Database.upsert(record, false, this.accessLevel);
+  }
+
   public List<Database.DeleteResult> tryDelete(List<SObject> records) {
     this.createQueryLog('Beginning delete for ' + records.size() + ' record(s)');
     return Database.delete(records, false, this.accessLevel);
