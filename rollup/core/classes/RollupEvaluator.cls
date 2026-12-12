@@ -791,7 +791,10 @@ public without sharing abstract class RollupEvaluator implements Rollup.Evaluato
         if (comparisonText.contains('T')) {
           comparisonText = comparisonText.replace('T', ' ');
         }
-        Datetime comparisonDatetime = Datetime.valueOf(comparisonText);
+        // Datetime.valueOf reads the written time in the user's time zone, but for a th_TH user it also reads the written year
+        // as a Buddhist era year, while a SOQL datetime literal names the Gregorian year. Date.valueOf keeps the written year
+        // in every locale, so take the date from it and the time from Datetime.valueOf
+        Datetime comparisonDatetime = Datetime.newInstance(Date.valueOf(comparisonText.substringBefore(' ')), Datetime.valueOf(comparisonText).time());
         Datetime storedDatetime = RollupFieldInitializer.Current.getApexCompliantDatetime((Datetime) storedValue);
 
         if (isLessThan) {

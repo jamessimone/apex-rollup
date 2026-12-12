@@ -1026,8 +1026,17 @@ public without sharing abstract class RollupDateLiteral {
 
   private class CalendarYearFunctionLiteral extends FunctionLiteral {
     protected override Integer getComparisonNumber(Datetime val) {
-      return val.yearGmt();
+      return getGregorianYearGmt(val);
     }
+  }
+
+  /**
+   * SOQL compares CALENDAR_YEAR and FISCAL_YEAR against the Gregorian year, but yearGmt() of a Datetime constructed
+   * or queried by a th_TH user reads the Buddhist era year. formatGmt with an explicit pattern shows the Gregorian year
+   * in every locale
+   */
+  private static Integer getGregorianYearGmt(Datetime val) {
+    return Integer.valueOf(val.formatGmt('yyyy'));
   }
 
   private class CalendarQuarterFunctionLiteral extends FunctionLiteral {
@@ -1141,7 +1150,7 @@ public without sharing abstract class RollupDateLiteral {
 
   private class FiscalYearFunctionLiteral extends FunctionLiteral {
     protected override Integer getComparisonNumber(Datetime val) {
-      Integer fiscalYear = val.yearGmt();
+      Integer fiscalYear = getGregorianYearGmt(val);
       if (val.dateGmt() > FISCAL_INFO.FiscalYearEndDate) {
         fiscalYear++;
       } else if (
