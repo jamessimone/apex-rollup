@@ -1095,8 +1095,11 @@ public without sharing abstract class RollupDateLiteral {
   /** Returns a Date representing the day portion of a DateTime field. */
   private class DayOnlyFunctionLiteral extends RollupDateLiteral {
     protected override void setDynamicValue(String dateString) {
-      this.ref = Datetime.newInstanceGmt(Date.valueOf(dateString), START_TIME);
-      this.bound = this.ref.addDays(1);
+      Date day = Date.valueOf(dateString);
+      this.ref = Datetime.newInstanceGmt(day, START_TIME);
+      // the bound is the last instant of the GMT day, as it is for every other literal: midnight of the following day
+      // is outside the range, so it matches > and not =
+      this.bound = Datetime.newInstanceGmt(day, END_TIME);
     }
   }
 

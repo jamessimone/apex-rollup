@@ -638,6 +638,22 @@ private class RollupDateLiteralTests {
   }
 
   @IsTest
+  static void shouldExcludeMidnightOfTheNextGmtDayForDayOnlyFunction() {
+    RollupDateLiteral dayOnly = RollupDateLiteral.getFunction('DAY_ONLY(CreatedDate)', '2024-03-05');
+    Datetime startOfDay = Datetime.valueOfGmt('2024-03-05 00:00:00');
+    Datetime endOfDay = Datetime.valueOfGmt('2024-03-05 23:59:59');
+    Datetime startOfNextDay = Datetime.valueOfGmt('2024-03-06 00:00:00');
+
+    System.assertEquals(true, dayOnly.matches(startOfDay, '='));
+    System.assertEquals(true, dayOnly.matches(endOfDay, '='));
+    System.assertEquals(false, dayOnly.matches(startOfNextDay, '='));
+    System.assertEquals(true, dayOnly.matches(startOfNextDay, '>'));
+    System.assertEquals(false, dayOnly.matches(endOfDay, '>'));
+    System.assertEquals(true, dayOnly.matches(endOfDay, '<='));
+    System.assertEquals(false, dayOnly.matches(startOfNextDay, '<='));
+  }
+
+  @IsTest
   static void shouldWorkForFiscalMonthFunction() {
     runFunctionTest('FISCAL_MONTH', '4');
   }
