@@ -1,6 +1,8 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public virtual class RollupFieldInitializer {
-  public final Datetime defaultDateTime = Datetime.newInstanceGmt(1970, 1, 1);
+  // built from milliseconds because Datetime.newInstanceGmt(1970, 1, 1) reads 1970 as a Buddhist era year for a th_TH user
+  // (storing 1427-01-01), and the calculators treat a getTime() of 0 as "no value yet"
+  public final Datetime defaultDateTime = Datetime.newInstance(0L);
   public final Long maximumLongValue = (Math.pow(2, 63) - 1).longValue();
   public final Long minimumLongValue = this.maximumLongValue * -1;
   public final Integer maximumIntegerValue = 2147483647;
