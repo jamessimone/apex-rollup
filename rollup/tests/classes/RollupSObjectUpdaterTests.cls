@@ -24,7 +24,9 @@ public class RollupSObjectUpdaterTests {
 
   @IsTest
   static void convertsStringsToDatetimes() {
-    Datetime nowish = System.now();
+    // format() writes the local time without an offset, so the time must not fall in an hour a daylight saving change
+    // repeats, where the text names two instants; no time zone changes its offset at noon
+    Datetime nowish = Datetime.newInstance(System.today(), Time.newInstance(12, 0, 0, 0));
     String nowishString = nowish.format();
 
     Event ev = new Event();

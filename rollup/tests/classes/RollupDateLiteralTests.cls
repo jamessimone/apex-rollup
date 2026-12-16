@@ -198,6 +198,12 @@ private class RollupDateLiteralTests {
     }
   }
 
+  // SOQL date functions compare the Gregorian year, but Date.year() reads the Buddhist era year for a th_TH user;
+  // String.valueOf(Date) shows the Gregorian date in every locale
+  static String getGregorianYear(Date val) {
+    return String.valueOf(val).left(4);
+  }
+
   static void runFunctionTest(String functionLiteral, String val) {
     runTestForLiteral(RollupDateLiteral.getFunction(functionLiteral, val), functionLiteral + '(CaptureDate) = ' + val);
   }
@@ -608,7 +614,7 @@ private class RollupDateLiteralTests {
 
   @IsTest
   static void shouldWorkForCalendarYearFunction() {
-    runFunctionTest('CALENDAR_YEAR', String.valueOf(System.today().year()));
+    runFunctionTest('CALENDAR_YEAR', getGregorianYear(System.today()));
   }
 
   @IsTest
@@ -632,6 +638,22 @@ private class RollupDateLiteralTests {
   }
 
   @IsTest
+  static void shouldExcludeMidnightOfTheNextGmtDayForDayOnlyFunction() {
+    RollupDateLiteral dayOnly = RollupDateLiteral.getFunction('DAY_ONLY(CreatedDate)', '2024-03-05');
+    Datetime startOfDay = Datetime.valueOfGmt('2024-03-05 00:00:00');
+    Datetime endOfDay = Datetime.valueOfGmt('2024-03-05 23:59:59');
+    Datetime startOfNextDay = Datetime.valueOfGmt('2024-03-06 00:00:00');
+
+    System.assertEquals(true, dayOnly.matches(startOfDay, '='));
+    System.assertEquals(true, dayOnly.matches(endOfDay, '='));
+    System.assertEquals(false, dayOnly.matches(startOfNextDay, '='));
+    System.assertEquals(true, dayOnly.matches(startOfNextDay, '>'));
+    System.assertEquals(false, dayOnly.matches(endOfDay, '>'));
+    System.assertEquals(true, dayOnly.matches(endOfDay, '<='));
+    System.assertEquals(false, dayOnly.matches(startOfNextDay, '<='));
+  }
+
+  @IsTest
   static void shouldWorkForFiscalMonthFunction() {
     runFunctionTest('FISCAL_MONTH', '4');
   }
@@ -648,7 +670,32 @@ private class RollupDateLiteralTests {
 
   @IsTest
   static void shouldWorkForFiscalYearFunction() {
-    runFunctionTest('FISCAL_YEAR', String.valueOf(System.today().year()));
+    runFunctionTest('FISCAL_YEAR', getGregorianYear(System.today()));
+  }
+
+  @IsTest
+  static void shouldCompareGregorianYearsForBuddhistCalendarLocales() {
+    User thaiUser = new User(
+      LastName = 'Thai User',
+      Username = 'Thai' + System.now().getTime() + '@RollupDateLiteralTests.org',
+      Email = 'thaiuser@rollup.org',
+      EmailEncodingKey = 'UTF-8',
+      Alias = 'thuser',
+      TimeZoneSidKey = 'Asia/Bangkok',
+      LocaleSidKey = 'th_TH',
+      LanguageLocaleKey = 'en_US',
+      ProfileId = UserInfo.getProfileId()
+    );
+    insert as system thaiUser;
+
+    System.runAs(thaiUser) {
+      // valueOfGmt keeps the written year; yearGmt() of the value reads the Buddhist era year, 2567
+      Datetime createdDate = Datetime.valueOfGmt('2024-06-15 12:00:00');
+
+      System.assertEquals(true, RollupDateLiteral.getFunction('CALENDAR_YEAR(CreatedDate)', '2024').matches(createdDate, '='));
+      System.assertEquals(false, RollupDateLiteral.getFunction('CALENDAR_YEAR(CreatedDate)', '2567').matches(createdDate, '='));
+      System.assertEquals(false, RollupDateLiteral.getFunction('FISCAL_YEAR(CreatedDate)', '2567').matches(createdDate, '='));
+    }
   }
 
   @IsTest

@@ -20,6 +20,29 @@ private class RollupFieldInitializerTests {
   }
 
   @IsTest
+  static void shouldUseTheEpochAsTheDefaultDatetimeForBuddhistCalendarLocales() {
+    User thaiUser = new User(
+      LastName = 'Thai User',
+      Username = 'Thai' + System.now().getTime() + '@RollupFieldInitializerTests.org',
+      Email = 'thaiuser@rollup.org',
+      EmailEncodingKey = 'UTF-8',
+      Alias = 'thuser',
+      TimeZoneSidKey = 'Asia/Bangkok',
+      LocaleSidKey = 'th_TH',
+      LanguageLocaleKey = 'en_US',
+      ProfileId = UserInfo.getProfileId()
+    );
+    insert as system thaiUser;
+
+    System.runAs(thaiUser) {
+      RollupFieldInitializer initializer = new RollupFieldInitializer();
+
+      System.assertEquals(0, initializer.defaultDateTime.getTime(), 'datetime');
+      System.assertEquals(0, Datetime.newInstanceGmt(initializer.defaultDateTime.dateGmt(), initializer.defaultDateTime.timeGmt()).getTime(), 'date and time');
+    }
+  }
+
+  @IsTest
   static void shouldReturnDefaultsForStrings() {
     RollupFieldInitializer initializer = RollupFieldInitializer.Current;
 
