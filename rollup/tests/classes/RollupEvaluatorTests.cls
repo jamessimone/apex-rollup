@@ -396,6 +396,61 @@ private class RollupEvaluatorTests {
   }
 
   @IsTest
+  static void shouldCompareDatetimesAtTheInstantTheLiteralOffsetNames() {
+    User newYorkUser = new User(
+      LastName = 'New York User',
+      Username = 'NewYork' + System.now().getTime() + '@RollupEvaluatorTests.org',
+      Email = 'newyorkuser@rollup.org',
+      EmailEncodingKey = 'UTF-8',
+      Alias = 'nyuser',
+      TimeZoneSidKey = 'America/New_York',
+      LocaleSidKey = 'en_US',
+      LanguageLocaleKey = 'en_US',
+      ProfileId = UserInfo.getProfileId()
+    );
+    insert as system newYorkUser;
+
+    System.runAs(newYorkUser) {
+      Rollup.Evaluator afterNoonGmt = new RollupEvaluator.WhereFieldEvaluator('ActivityDateTime > 2024-03-05T12:00:00Z', Event.SObjectType);
+      System.assertEquals(true, afterNoonGmt.matches(new Event(ActivityDateTime = Datetime.valueOfGmt('2024-03-05 12:00:01'))));
+      System.assertEquals(false, afterNoonGmt.matches(new Event(ActivityDateTime = Datetime.valueOfGmt('2024-03-05 11:59:59'))));
+
+      // 01:59:59 happens twice in New York on 2027-11-07; the offset names the first, daylight time, occurrence
+      Rollup.Evaluator fallBack = new RollupEvaluator.WhereFieldEvaluator('ActivityDateTime >= 2027-11-07T01:59:59-04:00', Event.SObjectType);
+      System.assertEquals(true, fallBack.matches(new Event(ActivityDateTime = Datetime.valueOfGmt('2027-11-07 05:59:59'))));
+      System.assertEquals(false, fallBack.matches(new Event(ActivityDateTime = Datetime.valueOfGmt('2027-11-07 05:59:58'))));
+    }
+  }
+
+  @IsTest
+  static void shouldCompareDatetimesForBuddhistCalendarLocales() {
+    User thaiUser = new User(
+      LastName = 'Thai User',
+      Username = 'Thai' + System.now().getTime() + '@RollupEvaluatorTests.org',
+      Email = 'thaiuser@rollup.org',
+      EmailEncodingKey = 'UTF-8',
+      Alias = 'thuser',
+      TimeZoneSidKey = 'Asia/Bangkok',
+      LocaleSidKey = 'th_TH',
+      LanguageLocaleKey = 'en_US',
+      ProfileId = UserInfo.getProfileId()
+    );
+    insert as system thaiUser;
+
+    System.runAs(thaiUser) {
+      Event evOne = new Event(ActivityDateTime = System.now());
+      Event evTwo = new Event(ActivityDateTime = System.now().addDays(-2));
+
+      String whereClause = 'ActivityDateTime < ' + getSoqlCompliantDatetime(evOne.ActivityDateTime);
+
+      Rollup.Evaluator eval = new RollupEvaluator.WhereFieldEvaluator(whereClause, evOne.getSObjectType());
+
+      System.assertEquals(false, eval.matches(evOne));
+      System.assertEquals(true, eval.matches(evTwo));
+    }
+  }
+
+  @IsTest
   static void shouldWorkForLessThanOrEqualDates() {
     Opportunity oppOne = new Opportunity(CloseDate = System.today());
     Opportunity oppTwo = new Opportunity(CloseDate = System.today().addDays(-2));
@@ -1107,7 +1162,8 @@ private class RollupEvaluatorTests {
 
   @IsTest
   static void shouldProperlyEvaluateLiteralDateFunctions() {
-    Date comparisonDate = Date.newInstance(2020, 3, 7);
+    // Date.newInstance reads its year as a Buddhist era year for a th_TH user; Date.valueOf keeps the written year
+    Date comparisonDate = Date.valueOf('2020-03-07');
     String whereClause = 'DAY_ONLY(ReminderDateTime) = 2020-03-07';
     RollupEvaluator.WhereFieldEvaluator eval = new RollupEvaluator.WhereFieldEvaluator(whereClause, Task.SObjectType);
     System.assertEquals(true, eval.matches(new Task(ReminderDateTime = Datetime.newInstanceGmt(comparisonDate, Time.newInstance(0, 0, 0, 0)))));

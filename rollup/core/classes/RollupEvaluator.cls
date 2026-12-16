@@ -788,10 +788,7 @@ public without sharing abstract class RollupEvaluator implements Rollup.Evaluato
           return isEqualTo ? storedTime >= comparisonTime : storedTime > comparisonTime;
         }
       } else if (storedValue instanceof Datetime) {
-        if (comparisonText.contains('T')) {
-          comparisonText = comparisonText.replace('T', ' ');
-        }
-        Datetime comparisonDatetime = Datetime.valueOf(comparisonText);
+        Datetime comparisonDatetime = this.getComparisonDatetime(comparisonText);
         Datetime storedDatetime = RollupFieldInitializer.Current.getApexCompliantDatetime((Datetime) storedValue);
 
         if (isLessThan) {
@@ -818,6 +815,50 @@ public without sharing abstract class RollupEvaluator implements Rollup.Evaluato
           return isEqualTo ? storedText >= comparisonText : storedText > comparisonText;
         }
       }
+    }
+
+    /**
+     * A SOQL datetime literal (2026-03-05T10:00:00Z, 2026-03-05T10:00:00-05:00) names an instant: its date and time are
+     * in the offset it carries. Datetime.valueOf ignores the offset and reads the time in the user's time zone, which
+     * names a different instant whenever the two offsets differ, and in the hour a daylight saving change repeats it
+     * names the later of the two instants. For a th_TH user it also reads the year as a Buddhist era year, while the
+     * literal names the Gregorian year; Date.valueOf and Datetime.newInstanceGmt(Date, Time) keep the written year
+     */
+    private Datetime getComparisonDatetime(String comparisonText) {
+      String datetimeText = comparisonText.replace('T', ' ');
+      Date comparisonDate = Date.valueOf(datetimeText.substringBefore(' '));
+      String timeText = datetimeText.substringAfter(' ');
+
+      Integer offsetMinutes;
+      if (timeText.endsWithIgnoreCase('Z')) {
+        offsetMinutes = 0;
+        timeText = timeText.left(timeText.length() - 1);
+      } else {
+        Integer offsetStart = Math.max(timeText.lastIndexOf('+'), timeText.lastIndexOf('-'));
+        if (offsetStart > -1) {
+          String offsetDigits = timeText.substring(offsetStart + 1).remove(':');
+          offsetMinutes = Integer.valueOf(offsetDigits.left(2)) * 60 + (offsetDigits.length() > 2 ? Integer.valueOf(offsetDigits.substring(2)) : 0);
+          if (timeText.substring(offsetStart, offsetStart + 1) == '-') {
+            offsetMinutes = -offsetMinutes;
+          }
+          timeText = timeText.left(offsetStart);
+        }
+      }
+
+      if (offsetMinutes == null) {
+        // without an offset, the time is in the user's time zone, as Datetime.valueOf reads it
+        return Datetime.newInstance(comparisonDate, Datetime.valueOf(datetimeText).time());
+      }
+
+      List<String> timeDigits = timeText.split(':');
+      List<String> secondDigits = timeDigits[2].split(RELATIONSHIP_FIELD_DELIMITER);
+      Time comparisonTime = Time.newInstance(
+        Integer.valueOf(timeDigits[0]),
+        Integer.valueOf(timeDigits[1]),
+        Integer.valueOf(secondDigits[0]),
+        secondDigits.size() > 1 ? Integer.valueOf(secondDigits[1].rightPad(3, '0').left(3)) : 0
+      );
+      return Datetime.newInstanceGmt(comparisonDate, comparisonTime).addMinutes(-offsetMinutes);
     }
   }
 

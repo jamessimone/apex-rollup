@@ -1,6 +1,8 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public virtual class RollupFieldInitializer {
-  public final Datetime defaultDateTime = Datetime.newInstanceGmt(1970, 1, 1);
+  // built from milliseconds because Datetime.newInstanceGmt(1970, 1, 1) reads 1970 as a Buddhist era year for a th_TH user
+  // (storing 1427-01-01), and the calculators treat a getTime() of 0 as "no value yet"
+  public final Datetime defaultDateTime = Datetime.newInstance(0L);
   public final Long maximumLongValue = (Math.pow(2, 63) - 1).longValue();
   public final Long minimumLongValue = this.maximumLongValue * -1;
   public final Integer maximumIntegerValue = 2147483647;
@@ -18,6 +20,15 @@ public virtual class RollupFieldInitializer {
   public Datetime getApexCompliantDatetime(Datetime dt) {
     // one of the worst things about SOQL is that Datetimes retrieved have the millisecond values truncated
     return Datetime.newInstanceGmt(dt.yearGmt(), dt.monthGmt(), dt.dayGmt(), dt.hourGmt(), dt.minuteGmt(), dt.secondGmt());
+  }
+
+  /**
+   * SOQL compares CALENDAR_YEAR and FISCAL_YEAR against the Gregorian year, but yearGmt() of a Datetime constructed
+   * or queried by a th_TH user reads the Buddhist era year. formatGmt with an explicit pattern shows the Gregorian year
+   * in every locale
+   */
+  public Integer getCalendarYear(Datetime val) {
+    return Integer.valueOf(val.formatGmt('yyyy'));
   }
 
   public virtual Object getDefaultValue(Schema.SObjectField field) {

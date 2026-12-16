@@ -2118,7 +2118,7 @@ private class RollupFullRecalcTests implements Database.Batchable<SObject> {
       LookupFieldOnLookupObject__c = 'Id',
       RollupFieldOnLookupObject__c = 'AnnualRevenue',
       RollupOperation__c = 'SUM',
-      CalcItemWhereClause__c = 'CALENDAR_YEAR(CreatedDate) = ' + System.today().year()
+      CalcItemWhereClause__c = 'CALENDAR_YEAR(CreatedDate) = ' + RollupFieldInitializer.Current.getCalendarYear(System.today())
     );
 
     Test.startTest();
