@@ -22,6 +22,15 @@ public virtual class RollupFieldInitializer {
     return Datetime.newInstanceGmt(dt.yearGmt(), dt.monthGmt(), dt.dayGmt(), dt.hourGmt(), dt.minuteGmt(), dt.secondGmt());
   }
 
+  /**
+   * SOQL compares CALENDAR_YEAR and FISCAL_YEAR against the Gregorian year, but yearGmt() of a Datetime constructed
+   * or queried by a th_TH user reads the Buddhist era year. formatGmt with an explicit pattern shows the Gregorian year
+   * in every locale
+   */
+  public Integer getCalendarYear(Datetime val) {
+    return Integer.valueOf(val.formatGmt('yyyy'));
+  }
+
   public virtual Object getDefaultValue(Schema.SObjectField field) {
     DescribeFieldResult fieldDescribe = field.getDescribe();
     if (fieldDescribe.isDefaultedOnCreate() && fieldDescribe.getDefaultValue() != null) {

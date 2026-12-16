@@ -2118,8 +2118,7 @@ private class RollupFullRecalcTests implements Database.Batchable<SObject> {
       LookupFieldOnLookupObject__c = 'Id',
       RollupFieldOnLookupObject__c = 'AnnualRevenue',
       RollupOperation__c = 'SUM',
-      // CALENDAR_YEAR compares the Gregorian year; Date.year() reads the Buddhist era year for a th_TH user
-      CalcItemWhereClause__c = 'CALENDAR_YEAR(CreatedDate) = ' + String.valueOf(System.today()).left(4)
+      CalcItemWhereClause__c = 'CALENDAR_YEAR(CreatedDate) = ' + RollupFieldInitializer.Current.getCalendarYear(System.today())
     );
 
     Test.startTest();

@@ -198,12 +198,6 @@ private class RollupDateLiteralTests {
     }
   }
 
-  // SOQL date functions compare the Gregorian year, but Date.year() reads the Buddhist era year for a th_TH user;
-  // String.valueOf(Date) shows the Gregorian date in every locale
-  static String getGregorianYear(Date val) {
-    return String.valueOf(val).left(4);
-  }
-
   static void runFunctionTest(String functionLiteral, String val) {
     runTestForLiteral(RollupDateLiteral.getFunction(functionLiteral, val), functionLiteral + '(CaptureDate) = ' + val);
   }
@@ -614,7 +608,7 @@ private class RollupDateLiteralTests {
 
   @IsTest
   static void shouldWorkForCalendarYearFunction() {
-    runFunctionTest('CALENDAR_YEAR', getGregorianYear(System.today()));
+    runFunctionTest('CALENDAR_YEAR', RollupFieldInitializer.Current.getCalendarYear(System.today()).toString());
   }
 
   @IsTest
@@ -670,7 +664,7 @@ private class RollupDateLiteralTests {
 
   @IsTest
   static void shouldWorkForFiscalYearFunction() {
-    runFunctionTest('FISCAL_YEAR', getGregorianYear(System.today()));
+    runFunctionTest('FISCAL_YEAR', RollupFieldInitializer.Current.getCalendarYear(System.today()).toString());
   }
 
   @IsTest
