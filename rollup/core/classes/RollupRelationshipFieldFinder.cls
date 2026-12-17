@@ -124,6 +124,14 @@ public without sharing class RollupRelationshipFieldFinder {
       if (this.isAbortedEarly || this.finder.records == null) {
         return parentToLookupRecords;
       }
+      if (this.finder.metadata.IsFullRecordSet__c) {
+        // A recount can remove every child, but the traversed parents still need their totals reset.
+        for (Id parentId : this.finalParentIdToRecords.keySet()) {
+          Rollup.CalcItemBag bag = new Rollup.CalcItemBag(new List<SObject>());
+          bag.hasQueriedForAdditionalItems = true;
+          parentToLookupRecords.put(parentId, bag);
+        }
+      }
       for (SObject record : this.finder.records) {
         List<SObject> parentRecords = this.retrieveParents(record.Id);
         if (parentRecords == null) {
