@@ -17,6 +17,7 @@
     <testClassName>RollupDatetimeTimezoneTests</testClassName>
     <testClassName>RollupEvaluatorTests</testClassName>
     <testClassName>RollupFinalizerTests</testClassName>
+    <testClassName>RollupFlowExtraTests</testClassName>
     <testClassName>RollupFlowBulkProcessorTests</testClassName>
     <testClassName>RollupFlowTests</testClassName>
     <testClassName>RollupLimitsTest</testClassName>
