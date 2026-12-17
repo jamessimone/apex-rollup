@@ -800,21 +800,20 @@ private class RollupFlowBulkProcessorTests {
     Test.stopTest();
   }
 
-  private static final Decimal OLD_AMOUNT = 24318;
-
   private static RollupChild__c createChild() {
     Rollup.onlyUseMockMetadata = true;
     Rollup.defaultControl = new RollupControl__mdt(ReplaceCalcItemsAsyncWhenOverCount__c = 1);
     RollupSettings__c settings = RollupSettings__c.getInstance();
     settings.IsEnabled__c = true;
     upsert as system settings;
-    RollupGrandparent__c grandparent = new RollupGrandparent__c(AmountFromChildren__c = OLD_AMOUNT);
+    Decimal oldAmount = 24318;
+    RollupGrandparent__c grandparent = new RollupGrandparent__c(AmountFromChildren__c = oldAmount);
     insert as system grandparent;
-    RollupParent__c parent = new RollupParent__c(RollupGrandparent__c = grandparent.Id, NumberField__c = OLD_AMOUNT, TextField__c = 'Active');
+    RollupParent__c parent = new RollupParent__c(RollupGrandparent__c = grandparent.Id, NumberField__c = oldAmount, TextField__c = 'Active');
     insert as system parent;
-    RollupChild__c child = new RollupChild__c(RollupParent__c = parent.Id, NumberField__c = OLD_AMOUNT, TextField__c = 'Active');
+    RollupChild__c child = new RollupChild__c(RollupParent__c = parent.Id, NumberField__c = oldAmount, TextField__c = 'Active');
     insert as system child;
-    Assert.areEqual(OLD_AMOUNT, [SELECT AmountFromChildren__c FROM RollupGrandparent__c WITH SYSTEM_MODE].AmountFromChildren__c);
+    Assert.areEqual(oldAmount, [SELECT AmountFromChildren__c FROM RollupGrandparent__c WITH SYSTEM_MODE].AmountFromChildren__c);
     return child;
   }
 
