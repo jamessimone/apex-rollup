@@ -12,7 +12,10 @@ private class RollupFlowExtraTests {
 
   @IsTest
   static void shouldResetGrandparentOnFilteredFullRecordSetDelete() {
-    String parentFilter = ' AND RollupParent__r.TextField__c = \'Active\'';
+    String parentFilter =
+      ' AND ' +
+      RollupTestUtils.getRelationshipPath(new List<Schema.SObjectField>{ RollupChild__c.RollupParent__c, RollupParent__c.TextField__c }) +
+      ' = \'Active\'';
 
     rollupDelete(parentFilter);
 
@@ -58,15 +61,17 @@ private class RollupFlowExtraTests {
     Rollup.rollupMetadata = new List<Rollup__mdt>{
       new Rollup__mdt(
         DeveloperName = 'Discussion807',
-        CalcItem__c = 'RollupChild__c',
-        LookupObject__c = 'RollupGrandparent__c',
-        LookupFieldOnCalcItem__c = 'RollupParent__c',
-        LookupFieldOnLookupObject__c = 'Id',
-        RollupFieldOnCalcItem__c = 'NumberField__c',
-        RollupFieldOnLookupObject__c = 'AmountFromChildren__c',
-        GrandparentRelationshipFieldPath__c = 'RollupParent__r.RollupGrandparent__r.AmountFromChildren__c',
+        CalcItem__c = RollupChild__c.SObjectType.toString(),
+        LookupObject__c = RollupGrandparent__c.SObjectType.toString(),
+        LookupFieldOnCalcItem__c = RollupChild__c.RollupParent__c.toString(),
+        LookupFieldOnLookupObject__c = RollupGrandparent__c.Id.toString(),
+        RollupFieldOnCalcItem__c = RollupChild__c.NumberField__c.toString(),
+        RollupFieldOnLookupObject__c = RollupGrandparent__c.AmountFromChildren__c.toString(),
+        GrandparentRelationshipFieldPath__c = RollupTestUtils.getRelationshipPath(
+          new List<Schema.SObjectField>{ RollupChild__c.RollupParent__c, RollupParent__c.RollupGrandparent__c, RollupGrandparent__c.AmountFromChildren__c }
+        ),
         RollupOperation__c = 'SUM',
-        CalcItemWhereClause__c = 'TextField__c = \'Active\'' + parentFilter,
+        CalcItemWhereClause__c = RollupChild__c.TextField__c.toString() + ' = \'Active\'' + parentFilter,
         IsFullRecordSet__c = true,
         FullRecalculationDefaultNumberValue__c = 0
       )

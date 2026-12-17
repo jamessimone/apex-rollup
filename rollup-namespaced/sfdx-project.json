@@ -4,8 +4,8 @@
             "default": true,
             "package": "apex-rollup-namespaced",
             "path": "rollup-namespaced/source/rollup",
-            "versionName": "More datetime fixes",
-            "versionNumber": "1.2.54.0",
+            "versionName": "Grandparent rollup bugfix",
+            "versionNumber": "1.2.55.0",
             "versionDescription": "Fast, configurable, elastically scaling custom rollup solution. Apex Invocable action, one-liner Apex trigger/CMDT-driven logic, and scheduled Apex-ready.",
             "releaseNotesUrl": "https://github.com/jamessimone/apex-rollup/releases/latest",
             "unpackagedMetadata": {
@@ -21,30 +21,11 @@
     "sourceApiVersion": "68.0",
     "packageAliases": {
         "apex-rollup-namespaced": "0Ho6g000000PBMjCAO",
-        "apex-rollup-namespaced@1.2.30": "04tKf000000syGKIAY",
-        "apex-rollup-namespaced@1.2.31": "04tg70000001INtAAM",
-        "apex-rollup-namespaced@1.2.32": "04tg70000002WJxAAM",
-        "apex-rollup-namespaced@1.2.33": "04tg7000000384HAAQ",
-        "apex-rollup-namespaced@1.2.34": "04tg70000005BndAAE",
-        "apex-rollup-namespaced@1.2.35": "04tg70000007ht3AAA",
-        "apex-rollup-namespaced@1.2.36": "04tg7000000CG7RAAW",
-        "apex-rollup-namespaced@1.2.37": "04tg7000000CmldAAC",
-        "apex-rollup-namespaced@1.2.38": "04tg7000000EP09AAG",
-        "apex-rollup-namespaced@1.2.39": "04tg7000000F77dAAC",
-        "apex-rollup-namespaced@1.2.40": "04tg7000000GdLZAA0",
-        "apex-rollup-namespaced@1.2.41": "04tg7000000Ooy9AAC",
-        "apex-rollup-namespaced@1.2.42": "04tg7000000WWCrAAO",
-        "apex-rollup-namespaced@1.2.43": "04tg7000000XWFdAAO",
-        "apex-rollup-namespaced@1.2.44": "04tg7000000ZbPhAAK",
-        "apex-rollup-namespaced@1.2.45": "04tg7000000aTebAAE",
-        "apex-rollup-namespaced@1.2.46": "04tg7000000cPJxAAM",
-        "apex-rollup-namespaced@1.2.47": "04tg7000000dOSHAA2",
-        "apex-rollup-namespaced@1.2.48": "04tg7000000dzBhAAI",
-        "apex-rollup-namespaced@1.2.49": "04tg7000000lXQLAA2",
         "apex-rollup-namespaced@1.2.50": "04tg7000000leZtAAI",
         "apex-rollup-namespaced@1.2.51": "04tg7000000mdWvAAI",
         "apex-rollup-namespaced@1.2.52": "04tg7000000oDtJAAU",
         "apex-rollup-namespaced@1.2.53": "04tg7000000p2m9AAA",
-        "apex-rollup-namespaced@1.2.54": "04tg7000000sdijAAA"
+        "apex-rollup-namespaced@1.2.54": "04tg7000000sdijAAA",
+        "apex-rollup-namespaced@1.2.55": "04tg7000000stkHAAQ"
     }
 }
